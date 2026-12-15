@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  name          String
+  passwordHash  String?
+  googleId      String?   @unique
+  avatarUrl     String?
+  emailVerified Boolean   @default(false)
+  authProviders String    @default("password")
+  isAdmin       Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  lastLoginAt   DateTime?
+  resumes       Resume[]
+
+  @@index([googleId])
+}
+
+model Resume {
+  id            String     @id @default(uuid())
+  userId        String
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileName      String
+  filePath      String?
+  source        String     @default("upload")
+  extractedText String
+  analyses      Analysis[]
+  createdAt     DateTime   @default(now())
+}
+
+model Analysis {
+  id             String   @id @default(uuid())
+  resumeId       String
+  resume         Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  overallScore   Int
+  atsScore       Int
+  readinessScore Int
+  targetRole     String?
+  jobMatchScore  Int?
+  resultJson     String
+  publicUuid     String   @unique @default(uuid())
+  createdAt      DateTime @default(now())
+}
