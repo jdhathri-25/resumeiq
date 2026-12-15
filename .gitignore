@@ -9,3 +9,5 @@ uploads/*
 Thumbs.db
 *.log
 coverage/
+
+server/uploads/*
